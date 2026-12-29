@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fasti Romani — The Roman Rites Calendar</title>
+<meta name="description" content="An interactive calendar of ancient Roman festivals, gods, and rites, drawn from the surviving fasti and ancient authors.">
+<meta name="theme-color" content="#2b101b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#calendar" aria-label="Fasti Romani home"><span class="brand-mark" aria-hidden="true">XII</span><span>Fasti Romani</span></a>
+  <nav aria-label="Main navigation">
+    <a href="#calendar">The wheel</a>
+    <a href="#days">Every day</a>
+    <a href="#women">Women’s cults</a>
+    <a href="#archive">All festivals</a>
+    <a href="#guide">Reading the fasti</a>
+  </nav>
+  <button class="today-btn" id="headerToday" type="button">Today</button>
+</header>
+
+<main>
+<section class="hero" id="calendar">
+  <div class="hero-heading">
+    <div class="eyebrow"><span></span> Sacer annus Romanus <span></span></div>
+    <h1>The Roman Rites Calendar</h1>
+    <p>A year of festivals, sacrifices, and sacred days in ancient Rome.<br class="desktop-only"> Turn the wheel or choose any day to see which gods were honored and how.</p>
+  </div>
+
+  <div class="calendar-stage">
+    <div class="wheel-column">
+      <div class="wheel-wrap" id="wheelWrap">
+        <svg id="wheel" viewBox="0 0 1000 1000" role="img" aria-label="Circular Roman calendar of twelve months. Use the daily calendar or date controls to select a day with the keyboard."></svg>
+        <div class="tooltip" id="tooltip" hidden></div>
+      </div>
+      <div class="wheel-controls">
+        <button type="button" class="icon-btn" id="prevDay" aria-label="Previous day">&#8592;</button>
+        <label class="date-picker"><span>Choose a date</span><input type="date" id="dateInput" min="1900-01-01" max="2200-12-31"></label>
+        <button type="button" class="icon-btn" id="nextDay" aria-label="Next day">&#8594;</button>
+        <button type="button" class="outline-btn" id="todayBtn">Return to today</button>
+        <button type="button" class="outline-btn" id="replayBtn">Spin the wheel</button>
+      </div>
+      <div class="legend" id="legend" aria-label="Calendar day markings"></div>
+    </div>
+
+    <aside class="day-panel" id="dayPanel" aria-labelledby="selectedHeading">
+      <div class="panel-top">
+        <span id="selectedStatus">Today in Rome’s calendar</span>
+        <span id="dayTypeBadge" class="type-badge"></span>
+      </div>
+      <div class="panel-date">
+        <div class="roman-date" id="romanDate"></div>
+        <h2 id="selectedHeading"></h2>
+        <p id="dayTypeText" class="day-type-text"></p>
+      </div>
+      <div id="selectedEvents" class="selected-events" aria-live="polite"></div>
+      <div id="monthlyRites" class="monthly-rites"></div>
+      <div id="inscription" class="inscription"></div>
+    </aside>
+  </div>
+</section>
+
+<section class="section upcoming-section" id="upcoming">
+  <div class="section-head">
+    <div><div class="eyebrow left">Proximae feriae</div><h2>Coming Next</h2></div>
+    <p id="upcomingIntro">The next festivals after the selected day.</p>
+  </div>
+  <div class="upcoming-grid" id="upcomingGrid"></div>
+</section>
+
+<section class="section days-section marble" id="days">
+  <div class="section-head">
+    <div><div class="eyebrow left">Dies mensis</div><h2>Every Day of the Year</h2></div>
+    <p>Select a month, then choose a day. Each square carries its ancient calendar marking and the rites observed on that date.</p>
+  </div>
+  <div class="month-tabs" id="monthTabs" role="group" aria-label="Choose a month"></div>
+  <div class="month-banner">
+    <h3 id="monthTitle"></h3>
+    <p id="monthInfo"></p>
+  </div>
+  <div class="day-grid" id="dayGrid"></div>
+  <div class="legend light-legend" id="legend2"></div>
+  <div class="jump-detail" id="jumpDetail" hidden>
+    <span id="jumpText"></span><a href="#dayPanel">Read the selected day ↑</a>
+  </div>
+</section>
+
+<section class="section women-section" id="women">
+  <div class="section-head">
+    <div><div class="eyebrow left">Sacra muliebria</div><h2>The Cults of Roman Women</h2></div>
+    <p>Some rites were performed chiefly by women; others excluded men entirely. Most of what survives was written by male authors, and several ceremonies were secret even in antiquity.</p>
+  </div>
+
+  <div class="bona-feature">
+    <div class="bona-art" aria-hidden="true">
+      <svg viewBox="0 0 360 500" fill="none">
+        <defs>
+          <linearGradient id="archGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4dda4"/><stop offset=".5" stop-color="#b88e48"/><stop offset="1" stop-color="#e7c982"/></linearGradient>
+        </defs>
+        <path d="M30 480V180C30 96 97 24 180 24s150 72 150 156v300" stroke="url(#archGold)" stroke-width="2"/>
+        <path d="M45 480V180C45 105 105 39 180 39s135 66 135 141v300" stroke="url(#archGold)" stroke-width=".8"/>
+        <circle cx="180" cy="174" r="75" stroke="url(#archGold)" stroke-width="1.2"/>
+        <circle cx="180" cy="174" r="87" stroke="url(#archGold)" stroke-width=".7" stroke-dasharray="2 7"/>
+        <path d="M88 229L180 184L272 229Z" fill="#4d1b2c" stroke="url(#archGold)" stroke-width="1.6"/>
+<path d="M87 235H273V246H87Z" fill="#35121e" stroke="url(#archGold)" stroke-width="1.4"/>
+<path d="M180 197c8 9 8 15 0 21-8-6-8-12 0-21Z" fill="#d7b779"/>
+<g stroke="url(#archGold)" stroke-width="1.4" fill="#3d1523">
+<path d="M99 248h17v7h-17zm0 7h17v153H99zm-3 153h23v10H96z"/>
+<path d="M244 248h17v7h-17zm0 7h17v153h-17zm-3 153h23v10h-23z"/>
+</g>
+<path d="M94 419h172v10H94zm-12 11h196v10H82z" fill="#4d1b2c" stroke="url(#archGold)" stroke-width="1.4"/>
+<path d="M145 289h70c-2 35-17 49-35 51-18-2-33-16-35-51Z" fill="#6b2d40" stroke="url(#archGold)" stroke-width="1.7"/>
+<ellipse cx="180" cy="289" rx="35" ry="8" fill="#35121e" stroke="url(#archGold)" stroke-width="1.5"/>
+<path d="M144 298c-30-4-25 30 9 32m63-32c30-4 25 30-9 32M180 340v43m-25 13c0-10 12-14 25-14s25 4 25 14z" stroke="url(#archGold)" stroke-width="1.7"/>
+<path d="M126 402c40 15 105 1 104-20-1-20-71-10-89-27-17-17 12-35 32-32 30 4 57-7 55-25-2-12-16-18-24-15" stroke="#3d1523" stroke-width="11" stroke-linecap="round"/>
+<path d="M126 402c40 15 105 1 104-20-1-20-71-10-89-27-17-17 12-35 32-32 30 4 57-7 55-25-2-12-16-18-24-15" stroke="url(#archGold)" stroke-width="3" stroke-linecap="round"/>
+<path d="M203 281c-13-9-27-3-29 4 8 5 21 6 29-4Zm0 0 9-5" fill="#e7c982" stroke="url(#archGold)"/>
+<path d="M157 160c-9-15 9-19 0-35m23 35c-9-15 9-19 0-35m23 35c-9-15 9-19 0-35" stroke="#c6a465" stroke-width="1.2" opacity=".8"/>
+<path d="M74 444h212m-224 15h236m-236 15h236" stroke="url(#archGold)" stroke-width="1.5"/>
+        <g stroke="url(#archGold)" stroke-width="1.3">
+          <path d="M85 385c-23-55-22-111-4-157m214 157c23-55 22-111 4-157"/>
+          <path d="M77 348c-20-2-27-14-25-23 17 1 25 9 25 23Zm-2-34c17-5 23-16 21-25-16 5-22 13-21 25Zm1-8c-17-7-20-19-16-28 14 6 19 16 16 28Zm5-28c15-8 18-20 14-28-13 8-17 17-14 28Zm199 70c20-2 27-14 25-23-17 1-25 9-25 23Zm2-34c-17-5-23-16-21-25 16 5 22 13 21 25Zm-1-8c17-7 20-19 16-28-14 6-19 16-16 28Zm-5-28c-15-8-18-20-14-28 13 8 17 17 14 28Z"/>
+        </g>
+      </svg>
+    </div>
+    <div class="bona-content">
+      <div class="eyebrow left">Bona Dea · The Good Goddess</div>
+      <h3>Two festivals.<br><em>One guarded goddess.</em></h3>
+      <p class="bona-lead">Bona Dea, a goddess associated with women’s well-being, healing, and fertility, had a temple on the Aventine Hill and a separate secret ceremony held at night in a private home.</p>
+      <div class="bona-pair">
+        <article>
+          <span class="mini-date">1 May · Kalendae Maiae</span>
+          <h4>The Aventine Temple</h4>
+          <p>Ovid records the anniversary of her temple and says that men were forbidden to enter. Livia, wife of Augustus, restored the building. Macrobius connects the May observance with Maia and describes medicinal herbs and harmless snakes in the temple.</p>
+          <p class="source">Ovid, <i>Fasti</i> 5.148–158; Macrobius, <i>Saturnalia</i> 1.12.21–29</p>
+          <button type="button" class="text-btn" data-go="5-1">View the May anniversary →</button>
+        </article>
+        <article>
+          <span class="mini-date">Early December · date variable</span>
+          <h4>The Night Rite</h4>
+          <p>The wife of a consul or praetor hosted the ceremony, assisted by the Vestal Virgins. A sacrifice was made for the Roman people, and all men were excluded from the house. In 62 BCE Clodius was accused of entering disguised as a woman during the rite at Julius Caesar’s home.</p>
+          <p class="source">Plutarch, <i>Caesar</i> 9–10; Cicero, <i>De haruspicum responsis</i> 37</p>
+          <button type="button" class="text-btn" data-go="12-3">View the December rite →</button>
+        </article>
+      </div>
+    </div>
+  </div>
+  <div class="women-grid" id="womenGrid"></div>
+</section>
+
+<section class="section archive-section marble" id="archive">
+  <div class="section-head">
+    <div><div class="eyebrow left">Feriae totius anni</div><h2>The Festivals of the Year</h2></div>
+    <p>Search by festival, deity, or practice. Select an entry to turn the wheel to its date.</p>
+  </div>
+  <div class="filters">
+    <label class="search-label"><span>Search festivals</span><input type="search" id="search" placeholder="Try Saturnalia, Vesta, or beans" autocomplete="off"></label>
+    <div class="filter-buttons" role="group" aria-label="Filter festivals">
+      <button type="button" data-filter="all" class="active" aria-pressed="true">All</button>
+      <button type="button" data-filter="major" aria-pressed="false">Major festivals</button>
+      <button type="button" data-filter="women" aria-pressed="false">Women’s rites</button>
+      <button type="button" data-filter="games" aria-pressed="false">Public games</button>
+    </div>
+  </div>
+  <p class="result-count" id="resultCount" aria-live="polite"></p>
+  <div class="archive-grid" id="archiveGrid"></div>
+  <button type="button" class="dark-btn show-more" id="showMore">Show all festivals</button>
+</section>
+
+<section class="section movable-section" id="movable">
+  <div class="section-head">
+    <div><div class="eyebrow left">Feriae conceptivae</div><h2>Festivals Without a Fixed Day</h2></div>
+    <p>Magistrates or priests announced these festivals each year. Because their dates changed, they are not assigned to a particular day on the wheel.</p>
+  </div>
+  <div class="movable-grid" id="movableGrid"></div>
+</section>
+
+<section class="section guide-section marble" id="guide">
+  <div class="section-head">
+    <div><div class="eyebrow left">Ad lectorem</div><h2>Reading the Fasti</h2></div>
+    <p>The Romans counted backward, inclusively, toward three named points in each month. Public stone calendars also marked which days permitted legal or political business.</p>
+  </div>
+  <div class="guide-grid">
+    <article class="guide-card">
+      <div class="guide-symbol">K</div>
+      <h3>Kalendae</h3>
+      <h4>The first day of the month</h4>
+      <p>Sacred to Juno. The Regina sacrorum sacrificed a sow or a female lamb to Juno in the Regia. Originally, a pontiff announced on this day whether the Nones would fall on the fifth or the seventh.</p>
+      <p class="source">Macrobius, <i>Saturnalia</i> 1.15.9–19</p>
+    </article>
+    <article class="guide-card">
+      <div class="guide-symbol">N</div>
+      <h3>Nonae</h3>
+      <h4>The 5th or the 7th</h4>
+      <p>The ninth day before the Ides, counting both ends. Nones fell on the 7th in March, May, July, and October, and on the 5th in every other month. The Rex sacrorum announced the month’s festivals to the assembled people.</p>
+      <p class="source">Varro, <i>De lingua latina</i> 6.13, 6.27–28; Macrobius, <i>Saturnalia</i> 1.15.12</p>
+    </article>
+    <article class="guide-card">
+      <div class="guide-symbol">I</div>
+      <h3>Idus</h3>
+      <h4>The 13th or the 15th</h4>
+      <p>Sacred to Jupiter. The Idus fell on the 15th in March, May, July, and October, and on the 13th otherwise. The flamen Dialis sacrificed a sheep, the <i>ovis Idulis</i>, to Jupiter on the Capitol.</p>
+      <p class="source">Ovid, <i>Fasti</i> 1.55–60, 587–588; Macrobius, <i>Saturnalia</i> 1.15.14–18; Festus, <i>s.v.</i> Idulis ovis</p>
+    </article>
+  </div>
+  <div class="guide-lower">
+    <div>
+      <h3>The character of each day</h3>
+      <div id="guideTypes" class="guide-types"></div>
+    </div>
+    <div class="notes">
+      <h3>About this calendar</h3>
+      <p>Ancient festival dates are shown on the same numbered day and month of the visitor’s modern local calendar. This is a historical guide, not an astronomical conversion: the pre-Julian Republican calendar often drifted away from the seasons before Caesar’s reform of 45 BCE.</p>
+      <p>Daily markings come from the <i>Fasti Antiates Maiores</i>, a Republican calendar of the early first century BCE, in the translation published by Attalus. Entries marked uncertain there remain marked here. Caesar inserted ten additional days immediately before the last day of certain months; those added days, and 29 February, are left unmarked. Later calendars sometimes assigned different letters to the same day.</p>
+      <p>The Roman religious year changed over many centuries. This calendar brings together Republican and imperial observances and identifies notably late additions. Where the surviving evidence is incomplete, the entry says so.</p>
+      <h3>Further reading</h3>
+      <ul>
+        <li>H. H. Scullard, <i>Festivals and Ceremonies of the Roman Republic</i> (1981).</li>
+        <li>Mary Beard, John North, and Simon Price, <i>Religions of Rome</i> (1998).</li>
+        <li>Ovid, <i>Fasti</i>, books 1–6; Macrobius, <i>Saturnalia</i>; Varro, <i>De lingua latina</i>, book 6; Plutarch, <i>Roman Questions</i>.</li>
+        <li><a href="https://www.attalus.org/docs/cil/add_7.html" target="_blank" rel="noopener noreferrer">Fasti Antiates Maiores — translation at Attalus</a></li>
+        <li><a href="https://www.thelatinlibrary.com/ovid/ovid.fasti1.shtml" target="_blank" rel="noopener noreferrer">Ovid’s Fasti — The Latin Library</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="footer-mark">FASTI ROMANI</div>
+  <p>The sacred year of ancient Rome</p>
+  <a href="#calendar">Back to the wheel ↑</a>
+</footer>
+<noscript><p class="noscript">This interactive calendar requires JavaScript to display the wheel and festivals.</p></noscript>
+</body>
+</html>
